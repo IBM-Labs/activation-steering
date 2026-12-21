@@ -78,3 +78,12 @@ For the preserved research environment and its usage notice, see [Reproducibilit
       url={https://arxiv.org/abs/2409.05907}, 
 }
 ```
+
+## Frozen Research Artifact 
+ 
+This repository contains research or experimental software made available by IBM for research, evaluation, or experimentation. The software may be incomplete, may not have undergone comprehensive testing or security review, and may contain known or unknown security vulnerabilities, including in its dependencies. 
+This software is not intended for production use or deployment in production environments. Users should execute it only in appropriately isolated and controlled environments. 
+
+IBM makes no commitment to provide maintenance, support, updates, or security fixes. 
+
+While IBM may, at its discretion, provide updates, address vulnerabilities, accept contributions, or otherwise participate in the project's development, such activities do not constitute a commitment to continue doing so, and users should not rely on IBM to ensure the continued development or viability of this software.
