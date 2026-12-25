@@ -34,8 +34,8 @@ class SteeringDataset:
             system_message: Optional system message to be included in the chat template.
         """
         self.tokenizer = tokenizer
-        self.suffixes = suffixes
         self.formatted_dataset = []
+        self.formatted_suffixes: List[Tuple[str, str]] = []
         self.formatted_dataset_pre_populated = []
         self.use_chat_template = use_chat_template
 
@@ -61,9 +61,22 @@ class SteeringDataset:
 
         log(f"Processed {len(self.formatted_dataset_pre_populated)} examples", class_name="SteeringDataset")
 
-        # Handle suffixes (same as original)
-        if suffixes is not None and not disable_suffixes and isinstance(suffixes[0], tuple):
-            for positive_suffix, negative_suffix in suffixes:
+        # Resolve and apply suffixes while recording per-example (positive, negative) pairs
+        if suffixes and not disable_suffixes:
+            if isinstance(suffixes[0], tuple):
+                resolved_suffixes = list(suffixes)
+            elif isinstance(suffixes[0], str):
+                resolved_suffixes = [(suffix, suffix) for suffix in suffixes]
+            else:
+                raise TypeError("suffixes elements must be strings or (positive_suffix, negative_suffix) tuples.")
+        elif suffixes is None and not disable_suffixes:
+            resolved_suffixes = [(suffix, suffix) for suffix in return_default_suffixes()]
+        else:
+            resolved_suffixes = None
+
+        self.suffixes = resolved_suffixes
+        if resolved_suffixes is not None:
+            for positive_suffix, negative_suffix in resolved_suffixes:
                 for pair in self.formatted_dataset_pre_populated:
                     self.formatted_dataset.append(
                         ContrastivePair(
@@ -71,27 +84,10 @@ class SteeringDataset:
                             negative=pair.negative + negative_suffix
                         )
                     )
-        elif suffixes is not None and not disable_suffixes and isinstance(suffixes[0], str):
-            for suffix in suffixes:
-                for pair in self.formatted_dataset_pre_populated:
-                    self.formatted_dataset.append(
-                        ContrastivePair(
-                            positive=pair.positive + suffix,
-                            negative=pair.negative + suffix
-                        )
-                    )
-        elif suffixes is None and not disable_suffixes:
-            default_suffixes = return_default_suffixes()
-            for suffix in default_suffixes:
-                for pair in self.formatted_dataset_pre_populated:
-                    self.formatted_dataset.append(
-                        ContrastivePair(
-                            positive=pair.positive + suffix,
-                            negative=pair.negative + suffix
-                        )
-                    )
+                    self.formatted_suffixes.append((positive_suffix, negative_suffix))
         else:
             self.formatted_dataset = self.formatted_dataset_pre_populated
+            self.formatted_suffixes = [("", "") for _ in self.formatted_dataset]
         
         log("=*"*15)
         log(f"[bold green]Final dataset size[/bold green]: {len(self.formatted_dataset)} examples", class_name="SteeringDataset")
